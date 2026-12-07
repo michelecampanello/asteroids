@@ -20,14 +20,42 @@ class Player(CircleShape):
 
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
-        right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius / 1.5
-        a = self.position + forward * self.radius
-        b = self.position - forward * self.radius - right
-        c = self.position - forward * self.radius + right
-        return [a, b, c]
+        right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius
+
+        nose = self.position + forward * self.radius * 1.2  # Punta affusolata
+        right_wing = (
+            self.position - forward * self.radius * 0.8 + right * 0.9
+        )  # Ala destra
+        right_engine = (
+            self.position - forward * self.radius * 0.5 + right * 0.3
+        )  # Rientranza destra
+        tail = self.position - forward * self.radius * 0.7  # Centro posteriore
+        left_engine = (
+            self.position - forward * self.radius * 0.5 - right * 0.3
+        )  # Rientranza sinistra
+        left_wing = (
+            self.position - forward * self.radius * 0.8 - right * 0.9
+        )  # Ala sinistra
+
+        return [nose, right_wing, right_engine, tail, left_engine, left_wing]
+
+    def thrust_flame(self) -> list[pygame.Vector2]:
+        forward = pygame.Vector2(0, 1).rotate(self.rotation)
+        right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius
+
+        # Parte dalla zona dei motori e sporge verso il retro
+        flame_left = self.position - forward * self.radius * 0.65 - right * 0.22
+        flame_right = self.position - forward * self.radius * 0.65 + right * 0.22
+        flame_tip = self.position - forward * self.radius * 1.35
+
+        return [flame_left, flame_tip, flame_right]
 
     def draw(self, screen):
         pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
+
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_w]:
+            pygame.draw.polygon(screen, "orange", self.thrust_flame(), LINE_WIDTH)
 
     def rotate(self, dt):
         self.rotation += PLAYER_TURN_SPEED * dt
