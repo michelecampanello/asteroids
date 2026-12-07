@@ -12,12 +12,14 @@ from constants import (
 )
 from logger import log_event
 from particle import explode
+from sounds import play
 
 
 class Asteroid(CircleShape):
     def __init__(self, x: float, y: float, radius: float) -> None:
         super().__init__(x, y, radius)
-        self.score = ASTEROID_SCORES[int(radius // ASTEROID_MIN_RADIUS)]
+        self.kind = int(radius // ASTEROID_MIN_RADIUS)  # 1 = piccolo, 3 = grande
+        self.score = ASTEROID_SCORES[self.kind]
         self.angle = 0.0
         self.rotation_speed = random.uniform(-60, 60)
         self.vertex_offsets = self._generate_vertices()
@@ -51,6 +53,7 @@ class Asteroid(CircleShape):
     def split(self):
         self.kill()
         explode(self.position, int(self.radius / 2))
+        play(f"explosion_{self.kind}")
         if self.radius <= ASTEROID_MIN_RADIUS:
             return
         log_event("asteroid_split")

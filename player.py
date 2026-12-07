@@ -15,6 +15,7 @@ from constants import (
     SCREEN_WIDTH,
 )
 from shot import Shot
+from sounds import play
 
 
 class Player(CircleShape):
@@ -127,3 +128,4 @@ class Player(CircleShape):
         nose = self.position + forward * self.radius
         shot = Shot(nose.x, nose.y)
         shot.velocity = forward * PLAYER_SHOOT_SPEED
+        play("shoot")

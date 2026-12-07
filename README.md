@@ -17,6 +17,7 @@ uv run main.py
 | A D / ← → | Ruota |
 | Spazio | Spara |
 | P | Pausa |
+| M | Audio on/off |
 | Invio | Nuova partita (dopo il game over) |
 | Esc | Esci |
 

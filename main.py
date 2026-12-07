@@ -17,6 +17,14 @@ from logger import log_event, log_state
 from particle import Particle, explode
 from player import Player
 from shot import Shot
+from sounds import (
+    is_muted,
+    load_sounds,
+    play,
+    pre_init_sounds,
+    set_thrust,
+    toggle_mute,
+)
 
 
 def create_background() -> pygame.Surface:
@@ -45,7 +53,9 @@ def new_game(updatable: pygame.sprite.Group) -> Player:
 
 
 def main():
+    pre_init_sounds()
     pygame.init()
+    load_sounds()
     pygame.display.set_caption("Asteroids")
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
@@ -82,6 +92,8 @@ def main():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
+                if event.key == pygame.K_m:
+                    toggle_mute()
                 if event.key == pygame.K_p and lives > 0:
                     paused = not paused
                 if event.key == pygame.K_RETURN and lives == 0:
@@ -109,16 +121,20 @@ def main():
                 ):
                     log_event("player_hit")
                     lives -= 1
+                    play("player_hit")
                     explode(player.position, 40, "orange")
                     asteroid.split()
                     if lives > 0:
                         player.respawn()
                     else:
                         player.kill()
+                        play("game_over")
 
             if lives == 0 and score > high_score:
                 high_score = score
                 save_high_score(high_score)
+
+        set_thrust(player.alive() and player.thrusting and not paused)
 
         screen.blit(background, (0, 0))
         for obj in drawable:
@@ -128,6 +144,10 @@ def main():
         screen.blit(font.render(f"Vite: {lives}", True, "white"), (20, 52))
         record = font.render(f"Record: {max(score, high_score)}", True, "white")
         screen.blit(record, record.get_rect(topright=(SCREEN_WIDTH - 20, 20)))
+
+        if is_muted():
+            muted = font.render("Audio off (M)", True, "gray")
+            screen.blit(muted, muted.get_rect(topright=(SCREEN_WIDTH - 20, 52)))
 
         if lives == 0:
             draw_centered(screen, big_font, "GAME OVER", SCREEN_HEIGHT / 2 - 40)
