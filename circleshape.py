@@ -1,5 +1,7 @@
 import pygame
 
+from constants import SCREEN_HEIGHT, SCREEN_WIDTH
+
 
 # Base class for game objects
 class CircleShape(pygame.sprite.Sprite):
@@ -23,6 +25,12 @@ class CircleShape(pygame.sprite.Sprite):
     def update(self, dt: float) -> None:
         # must override
         pass
+
+    def is_off_screen(self, margin: float) -> bool:
+        return not (
+            -margin <= self.position.x <= SCREEN_WIDTH + margin
+            and -margin <= self.position.y <= SCREEN_HEIGHT + margin
+        )
 
     def collides_with(self, other):
         distance = self.position.distance_to(other.position)

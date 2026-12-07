@@ -4,13 +4,20 @@ import random
 import pygame
 
 from circleshape import CircleShape
-from constants import ASTEROID_MIN_RADIUS, LINE_WIDTH
+from constants import (
+    ASTEROID_MAX_RADIUS,
+    ASTEROID_MIN_RADIUS,
+    ASTEROID_SCORES,
+    LINE_WIDTH,
+)
 from logger import log_event
+from particle import explode
 
 
 class Asteroid(CircleShape):
     def __init__(self, x: float, y: float, radius: float) -> None:
         super().__init__(x, y, radius)
+        self.score = ASTEROID_SCORES[int(radius // ASTEROID_MIN_RADIUS)]
         self.angle = 0.0
         self.rotation_speed = random.uniform(-60, 60)
         self.vertex_offsets = self._generate_vertices()
@@ -37,9 +44,13 @@ class Asteroid(CircleShape):
     def update(self, dt):
         self.position += self.velocity * dt
         self.angle = (self.angle + self.rotation_speed * dt) % 360
+        # Il margine è più ampio della zona in cui gli asteroidi vengono generati
+        if self.is_off_screen(ASTEROID_MAX_RADIUS * 2):
+            self.kill()
 
     def split(self):
         self.kill()
+        explode(self.position, int(self.radius / 2))
         if self.radius <= ASTEROID_MIN_RADIUS:
             return
         log_event("asteroid_split")

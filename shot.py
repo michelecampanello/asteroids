@@ -13,3 +13,5 @@ class Shot(CircleShape):
 
     def update(self, dt):
         self.position += self.velocity * dt
+        if self.is_off_screen(self.radius):
+            self.kill()
